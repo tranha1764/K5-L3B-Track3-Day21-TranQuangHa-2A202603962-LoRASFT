@@ -12,15 +12,15 @@ Trong chế độ `decision`, loss chỉ được tính trên đúng 37 / 1,194 
 Config: LoRA r=16, α=32, dropout=0.05, target_modules=all-linear (10,092,544 tham số trainable = 1.67%), lr=2e-4 (cosine, warmup 10), effective_batch=8, 1 epoch (130 bước, fp16 trên Tesla T4), contract A (`tool`) · rows: 1,040 (phễu: 1,058 trajectory → 782 PASS → 727 sau khử trùng → 1,040 dòng quyết định; 3.08% token được tính loss; tách theo `task_id` chỉ lấy tập `train`, `assert_no_leak` đảm bảo 0 task `dev` lọt vào train) · thời gian: 10.9 phút (656.2 giây).
 Loss giảm nhanh từ 0.6462 (bước 5) xuống 0.0039 (bước 130), cho thấy adapter khớp rất sát dữ liệu huấn luyện. Tuy nhiên không dùng loss để kết luận chất lượng hay chọn adapter, vì loss gần 0 chỉ phản ánh mức khớp token trên tập train chứ không chứng minh model gọi đúng tool, tuân thủ quy tắc vận hành và không overfit trên các task dev chưa từng thấy.
 
-## 3 · Base vs adapted trên cùng dev task / benchmark item IDs (k = [số])
+## 3 · Base vs adapted trên cùng dev task / benchmark item IDs (k = 3, 30 task/contract)
 
 | | prompt | pass^k | tokens / solved |
 |---|---|---|---|
-| base (prompt tốt nhất) | [điền mode] | [số] | [số] |
-| adapted | zero | [số] | [số] |
-| regression: contract còn lại | base → adapted | [số] → [số] | |
+| base (prompt tốt nhất) | few | 0.37 | 10599 |
+| adapted | zero | 1.00 | 2986 |
+| regression: contract còn lại (sql, few) | base → adapted | 0.13 → 0.13 | 2271 → 2543 |
 
-Kết luận: [viết: train có thắng prompt mạnh nhất không, trên contract nào, đổi lại cái gì]
+Kết luận: LoRA SFT thắng áp đảo prompt tốt nhất của base (`few`-shot, 4 ví dụ) trên contract A (`tool`): `pass^k` tăng từ 0.37 lên 1.00 (90/90 lượt đều PASS trên 30 dev task) đồng thời giảm chi phí từ 10,599 xuống 2,986 token/task giải được (rẻ hơn ~3.55× do không phải gửi kèm 4 ví dụ trong prompt ở mỗi bước và không lãng phí token cho lượt hỏng). Trên contract B (`sql`, không được train), adapter không làm tụt `pass^k` (giữ nguyên 0.13 → 0.13, `delta = 0.0`, format tăng 0.66 → 0.86), đổi lại `pass^1` giảm rất nhẹ từ 0.22 xuống 0.20 và `tokens / solved` tăng nhẹ từ 2,271 lên 2,543.
 
 ## 4 · Export
 | file | MB | pass^k |
