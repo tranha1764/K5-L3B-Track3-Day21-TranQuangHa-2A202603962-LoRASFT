@@ -25,10 +25,12 @@ Kết luận: LoRA SFT thắng áp đảo prompt tốt nhất của base (`few`-
 ## 4 · Export
 | file | MB | pass^k |
 |---|---|---|
-| trước export (HF) | — | [số] |
-| [điền file] | [số] | [số] |
+| trước export (HF) | — | 1.00 |
+| n21-f16.gguf | 1198.2 | 0.97 |
+| n21-Q8_0.gguf | 639.4 | 0.97 |
+| n21-Q4_K_M.gguf | 396.7 | 1.00 |
 
-[viết 1–2 câu: export có làm mất gì không? template có nằm trong GGUF không?]
+Chat template đã được nhúng đầy đủ trong GGUF (`template_in_gguf = true`, 4,168 ký tự) và dùng đúng `chat_template_kwargs` (`enable_thinking=false`) trên cùng 30 dev task. Export và lượng tử hoá xuống Q4_K_M (nhỏ hơn ~3× so với f16) hầu như không làm mất chất lượng: `f16` và `Q8_0` chỉ giảm nhẹ 0.03 ở `pass^k` (trượt 1/90 lượt, `pass^1 = 0.99`, nằm trong nhiễu sampling ở `temperature = 0.7`), còn `Q4_K_M` đạt 1.00 (`format = 1.00` ở cả 3 file).
 
 ## 5 · Điều chúng tôi chưa chắc
-[viết: giới hạn của phép đo: số task, k, một seed, máy khác nhau …]
+Phép đo mới thực hiện trên 30 dev task mỗi contract (thay vì toàn bộ 60 dev task do giới hạn thời gian và tránh OOM trên T4 ở `base-tool-few`), với `k = 3`, `temperature = 0.7` và 1 seed huấn luyện cố định (`seed = 21`), nên chưa phản ánh đầy đủ phương sai giữa các seed khác nhau hay độ tổng quát ngoài miền synthetic LogiX-VN. Ngoài ra, `base` mới được so ở `zero` và `few` (4 ví dụ), chưa chạy `many`-shot (12 ví dụ), và phần regression mới kiểm tra trên 1 tác vụ ngoài miền là LogiX SQL.
